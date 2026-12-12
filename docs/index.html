@@ -14,6 +14,7 @@
   <div class="wrap">
     <a class="brand" href="#top">The Simsons</a>
     <nav class="site" aria-label="Sections">
+      <a href="#latest-improvements">Latest improvements</a>
       <a href="#v2d-2026">NVIDIA V2D Challenge</a>
     </nav>
   </div>
@@ -24,11 +25,76 @@
   <!-- Home -->
   <section class="hero">
     <div class="wrap">
-      <h1>From human video<br>to robot learning.</h1>
-      <!-- EDIT: one or two sentences about the team, its members and affiliation. -->
-      <p class="lede">We are The Simsons. We turn egocentric videos of people handling everyday objects into
-        simulation-ready data: object meshes, object and hand motion, and robot policies trained on them.</p>
-      <p class="note">This page collects our projects. First up: our entry to the NVIDIA Video-to-Data Challenge 2026.</p>
+      <h1>From human video to robot learning.</h1>
+      <p class="lede">We are a robotics team studying how egocentric videos of people handling everyday objects can be used
+        for simulation-ready data: object meshes, object and hand motion, and robot policies trained on them.<br>
+        Our team name: The Simsons.</p>
+      <div class="note">
+        <p>This page collects our projects:</p>
+        <ul>
+          <li><a href="#latest-improvements">Latest improvements</a></li>
+          <li><a href="#v2d-2026">NVIDIA Video-to-Data Challenge 2026</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sections run newest first: add each new one at the top, with a link in the navbar and in the list above -->
+  <!-- Latest improvements -->
+  <section class="block" id="latest-improvements">
+    <div class="wrap">
+      <p class="eyebrow">Since the challenge</p>
+      <h2>Latest improvements</h2>
+      <p>We now work with our own recordings, filmed with a single phone worn on the head. The challenge gave us three
+        cameras, so this is harder. It also means anyone with a phone could record a task.</p>
+
+      <h3>Object tracking</h3>
+      <p><b>We cut object tracking error by 2.5× using a single phone camera.</b> Three changes made the difference. We
+        estimate the camera's own motion better. We solve the camera and object motion together. We also use a newer
+        model, <a href="https://arxiv.org/abs/2611.26603">Depth Pro&nbsp;2</a>, to judge depth.</p>
+      <div class="stats stats-3">
+        <div class="stat"><div class="num">2.5×</div><div class="lbl">lower position error</div></div>
+        <div class="stat"><div class="num">2.2×</div><div class="lbl">lower rotation error</div></div>
+        <div class="stat"><div class="num">1.8×</div><div class="lbl">higher tracking score</div></div>
+      </div>
+      <div class="chart col-chart" role="img" aria-label="Object position error in centimetres after each change, lower is better. First version: 11.5; plus camera motion: 8.1; plus solved together: 5.6; plus depth: 4.6.">
+        <div class="col-plot">
+          <div class="col-ytitle">Position error (cm)</div>
+          <div class="col-area">
+            <div class="col-tick" style="bottom:0%"><span>0</span></div>
+            <div class="col-tick" style="bottom:25%"><span>3</span></div>
+            <div class="col-tick" style="bottom:50%"><span>6</span></div>
+            <div class="col-tick" style="bottom:75%"><span>9</span></div>
+            <div class="col-tick" style="bottom:100%"><span>12</span></div>
+            <div class="col-pair"><div class="col" style="height:95.8%" title="First version: 11.5 cm"><span>11.5</span></div></div>
+            <div class="col-pair"><div class="col ours" style="height:67.5%" title="+ camera motion: 8.1 cm"><span>8.1</span></div></div>
+            <div class="col-pair"><div class="col ours" style="height:46.7%" title="+ solved together: 5.6 cm"><span>5.6</span></div></div>
+            <div class="col-pair"><div class="col ours" style="height:38.3%" title="+ depth: 4.6 cm"><span>4.6</span></div></div>
+          </div>
+          <div class="col-names"><span>First version</span><span>+ camera motion</span><span>+ solved together</span><span>+ depth</span></div>
+          <div class="col-xtitle">Each change, added one at a time</div>
+        </div>
+      </div>
+      <p class="small">Compared with our first single-camera version. Median error, measured against motion capture on three
+        recordings of one box. The box's size was known in advance.</p>
+
+      <h3>Scene reconstruction</h3>
+      <p><b>We can now rebuild the whole scene, not just the objects.</b> We use 3D Gaussian splatting to turn the phone
+        video into a 3D copy of the room. We remove the person's arm and the box, then place a simulated robot in the
+        same scene.</p>
+      <figure class="frame">
+        <video src="assets/robot_in_scene.mp4" autoplay controls muted loop playsinline
+               aria-label="Side by side: a person carries a blue box across a table, and a simulated robot arm does the same in a 3D copy of the room"></video>
+        <figcaption>Left: our recording. Right: a robot arm trained in simulation, shown in our 3D copy of the room. The
+          robot learned from the box's motion as recorded by motion capture.</figcaption>
+      </figure>
+
+      <h3>Object modelling</h3>
+      <p><b>We can now build an object's 3D model from a single phone recording.</b> We combine the
+        video with the phone's depth sensor. In early testing, our best
+        results match the real object's size to within 1&nbsp;cm. We are investigating this in more detail.</p>
+      <p>The AI agent that builds our more detailed models now also stops once it is no longer improving, which avoids
+        wasted effort and reduces compute costs.</p>
     </div>
   </section>
 
@@ -177,32 +243,41 @@
           <p>For each of the 20 challenge videos, we train a separate policy that controls two simulated robot hands
             and moves the objects the way the person did. The policies are trained with reinforcement learning, using
             the <a href="https://arxiv.org/abs/2604.04539">FlashSAC</a> method.</p>
-          <p>We measure tracking accuracy with ADD-AUC, a score from 0 to 1 for how closely the objects follow the
-            person's motion. Switching to FoundationStereo depth and improving our object tracker raised tracking
-            accuracy from 0.77 to 0.83. We measured this, and every other change to our pipeline, on practice videos the
-            challenge released with the true object motion recorded, by comparing our tracked motion with it.</p>
-          <p>Scoring each challenge video on its own and retraining the weakest ones raised our final tracking accuracy
-            by 1.07×. In one video, for example, a spoon had been tracked upside down, so we turned it over and
-            retrained its policy.</p>
+          <p><b>Our training recipe beats the challenge's default.</b> With the same amount of training on four practice
+            videos, average success rose from 74&nbsp;% to 99&nbsp;%. The default rewards copying the person's hands.
+            Ours rewards moving the object correctly.</p>
+          <p>Our recipe also wins on a stricter test, where objects must stay within 3&nbsp;cm of their target on average
+            instead of 10&nbsp;cm. Our success rate there was 1.5× higher, rising from 47&nbsp;% to 73&nbsp;%.</p>
           <p class="muted">We also explored a single grasping policy shared across all videos. We see this as an
             interesting direction for future work.</p>
         </div>
       </div>
       <div class="stats">
-        <div class="stat"><div class="num">1.07×</div><div class="lbl">higher tracking accuracy after fixing three weak videos</div></div>
-        <div class="stat"><div class="num">20</div><div class="lbl">policies, one per challenge video</div></div>
-        <div class="stat"><div class="num">64</div><div class="lbl">simulated worlds per evaluation</div></div>
-        <div class="stat"><div class="num">96.8M</div><div class="lbl">simulation steps per policy</div></div>
+        <div class="stat"><div class="num">1.3×</div><div class="lbl">higher success versus the default</div></div>
+        <div class="stat"><div class="num">1.5×</div><div class="lbl">higher strict success rate</div></div>
+        <div class="stat"><div class="num">27 → 97&nbsp;%</div><div class="lbl">success on the hardest task</div></div>
+        <div class="stat"><div class="num">2.2×</div><div class="lbl">lower object position error</div></div>
       </div>
-    </div>
-  </section>
-
-  <!-- Placeholder for future sections -->
-  <section class="block" id="next">
-    <div class="wrap">
-      <p class="eyebrow">Coming up</p>
-      <h2>More projects</h2>
-      <div class="soon">We will add new sections here as our work continues over the year.</div>
+      <div class="chart col-chart" role="img" aria-label="Success rate by task, default recipe then ours. Dust pan: 100 and 100 percent; White pot: 95 and 100 percent; Two cups: 73 and 100 percent; Sweeper and dust pan: 27 and 97 percent.">
+        <div class="col-legend"><span><i></i>Default recipe</span><span class="ours"><i></i>Ours</span></div>
+        <div class="col-plot">
+          <div class="col-ytitle">Success rate (%)</div>
+          <div class="col-area">
+            <div class="col-tick" style="bottom:0%"><span>0</span></div>
+            <div class="col-tick" style="bottom:25%"><span>25</span></div>
+            <div class="col-tick" style="bottom:50%"><span>50</span></div>
+            <div class="col-tick" style="bottom:75%"><span>75</span></div>
+            <div class="col-tick" style="bottom:100%"><span>100</span></div>
+            <div class="col-pair"><div class="col" style="height:100%" title="Dust pan, default recipe: 100 %"><span>100</span></div><div class="col ours" style="height:100%" title="Dust pan, ours: 100 %"><span>100</span></div></div>
+            <div class="col-pair"><div class="col" style="height:95%" title="White pot, default recipe: 95 %"><span>95</span></div><div class="col ours" style="height:100%" title="White pot, ours: 100 %"><span>100</span></div></div>
+            <div class="col-pair"><div class="col" style="height:73%" title="Two cups, default recipe: 73 %"><span>73</span></div><div class="col ours" style="height:100%" title="Two cups, ours: 100 %"><span>100</span></div></div>
+            <div class="col-pair"><div class="col" style="height:27%" title="Sweeper and dust pan, default recipe: 27 %"><span>27</span></div><div class="col ours" style="height:97%" title="Sweeper and dust pan, ours: 97 %"><span>97</span></div></div>
+          </div>
+          <div class="col-names"><span>Dust pan</span><span>White pot</span><span>Two cups</span><span>Sweeper and dust pan</span></div>
+          <div class="col-xtitle">Task</div>
+        </div>
+      </div>
+      <p class="small">Cards and chart compare our recipe with the default on four practice videos, with one training run per recipe, each scored at its best checkpoint. The default recipe was shortened to match our training length.</p>
     </div>
   </section>
 
